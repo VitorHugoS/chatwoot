@@ -38,12 +38,12 @@ Specify and implement the message lifecycle that keeps patient WhatsApp messages
 ## Accepted decisions
 
 - **Ambiguous WhatsApp delivery:** when an outbound send times out without proof of delivery, do not retry automatically. Move the conversation to **Aguardando atendimento**, assign Operações without an individual agent, pause Hermes, and add one deduplicated private note that says delivery is uncertain. A human reviews and decides the next patient contact; do not send a second message automatically.
+- **Human reply versus queued Hermes reply:** a public human reply takes precedence. Cancel a Hermes reply that has not started sending; never serialize it after the human response. If the Hermes send already started and delivery is uncertain, use the ambiguous-delivery path above, without retry.
 
 ## Open questions
 
-1. If a human reply and a queued Hermes reply race, should the bridge cancel an unsent bot reply, serialize it after the human reply, or route the conflict for operator review?
-2. What durable retention and redaction policy should apply to message IDs, retry records, and error details while message content remains in Chatwoot?
-3. What operator workflow should repair an unknown sender, missing exact conversation link, duplicate callback, or exhausted retry without guessing a contact match?
+1. What durable retention and redaction policy should apply to message IDs, retry records, and error details while message content remains in Chatwoot?
+2. What operator workflow should repair an unknown sender, missing exact conversation link, duplicate callback, or exhausted retry without guessing a contact match?
 
 ## Ready-to-groom exit criteria
 
