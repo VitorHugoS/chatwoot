@@ -42,6 +42,7 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 - Conversation view offers one **Mover para…** menu with only permitted target states for the current stage; it calls the same transition service as the board. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - An ambiguous WhatsApp send timeout is not retried automatically. The conversation moves to Aguardando atendimento, receives one private uncertainty note, and Hermes pauses for human review. See [FNL-02](issues/FNL-02-message-consistency.md).
 - A public human reply cancels any Hermes reply that has not started sending. If a send is already in flight with uncertain delivery, use the no-retry manual-review path; never queue that bot reply after the human message. See [FNL-02](issues/FNL-02-message-consistency.md).
+- The message ledger stores only IDs, origin, timestamps, state, and sanitized error classes; it stores no message body, phone number, credentials, or raw provider payload. Resolved records expire after 30 days; unresolved failures expire 30 days after manual resolution. See [FNL-02](issues/FNL-02-message-consistency.md).
 - After an attendant sends a complete public quote, an explicit operator confirmation moving the conversation to **Orçamento enviado** starts or restarts recovery. Private notes, partial messages, and delivery retries alone do not. Replaying the same confirmation is idempotent. See [FNL-03](issues/FNL-03-workflow-completion.md).
 
 ## Source evidence
