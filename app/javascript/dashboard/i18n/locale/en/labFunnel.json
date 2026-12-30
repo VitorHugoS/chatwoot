@@ -1,0 +1,12 @@
+{
+  "LAB_FUNNEL": {
+    "TITLE": "Lab funnel",
+    "SUBTITLE": "Move conversations through the laboratory workflow.",
+    "REFRESH": "Refresh",
+    "EMPTY": "No conversations",
+    "UNASSIGNED": "Unassigned",
+    "LOAD_MORE": "Load more",
+    "LOAD_FAILED": "Could not load the funnel.",
+    "MOVE_FAILED": "Could not move this conversation. The board has been refreshed."
+  }
+}

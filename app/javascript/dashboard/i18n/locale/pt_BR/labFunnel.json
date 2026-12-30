@@ -1,0 +1,12 @@
+{
+  "LAB_FUNNEL": {
+    "TITLE": "Funil do laboratório",
+    "SUBTITLE": "Acompanhe as conversas nas etapas do atendimento.",
+    "REFRESH": "Atualizar",
+    "EMPTY": "Nenhuma conversa",
+    "UNASSIGNED": "Sem atribuição",
+    "LOAD_MORE": "Carregar mais",
+    "LOAD_FAILED": "Não foi possível carregar o funil.",
+    "MOVE_FAILED": "Não foi possível mover a conversa. O quadro foi atualizado."
+  }
+}

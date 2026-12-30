@@ -396,6 +396,13 @@ const menuItems = computed(() => {
       },
     },
     {
+      name: 'Lab funnel',
+      label: t('SIDEBAR.LAB_FUNNEL'),
+      icon: 'i-lucide-kanban-square',
+      to: accountScopedRoute('lab_funnel'),
+      activeOn: ['lab_funnel'],
+    },
+    {
       name: 'Conversation',
       label: t('SIDEBAR.CONVERSATIONS'),
       icon: 'i-lucide-message-circle',

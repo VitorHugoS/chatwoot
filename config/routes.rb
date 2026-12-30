@@ -198,6 +198,8 @@ Rails.application.routes.draw do
             end
           end
           resources :dashboard_apps, only: [:index, :show, :create, :update, :destroy]
+          get 'lab_funnel', to: 'lab_funnel#index'
+          patch 'lab_funnel/:conversation_id/stage', to: 'lab_funnel#update_stage'
           namespace :channels do
             resource :twilio_channel, only: [:create]
           end
