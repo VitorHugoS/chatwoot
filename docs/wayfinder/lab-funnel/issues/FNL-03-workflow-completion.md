@@ -35,6 +35,7 @@ Extend the six-stage board into the complete approved lab workflow while keeping
 - **Missing-label handling:** a missing canonical label is repaired by the idempotent account-level provisioning step on the next funnel read or stage transition. It is not a manual-review category and does not generate a per-conversation private alert. A database or persistent provisioning error fails the operation through standard application error handling, without a partial state change; add a dedicated Operations alert only if synthetic/runtime evidence shows standard monitoring is insufficient.
 - **Initial conversation reset:** on the one-time cutover, reset active conversations to the standard **Autoatendimento** stage and clear individual agent assignments so the bot can resume. Preserve conversation IDs, contacts, and complete message history. Keep conversations already `resolved` resolved; do not reopen them during migration. This is a workflow-state migration only, not conversation deletion.
 - **Single transition path:** for the lab workflow, agents change conversation stage, status, stage label, and assignment through the funnel transition path only. Hide or disable the independent inbox controls that mutate these fields. If the conversation view offers stage buttons or a menu, those actions call the same transition service and expose only permitted targets; they must not implement a second transition path. Implementation must also prevent ordinary agent API/UI actions from bypassing this rule.
+- **Conversation transition control:** the conversation view uses one **Mover para…** menu, populated only with states permitted from the current stage. It calls the same transition service as the Kanban board.
 - **Manual quote recovery timer:** after an attendant successfully sends a complete quote as a public message, an explicit operator confirmation that moves the conversation to **Orçamento enviado** is the authoritative event that starts or restarts the recovery timer. Private notes, partial replies, and delivery retries alone do not count. Reprocessing the same confirmation must be idempotent and must not restart the timer or duplicate the follow-up note. This follows the answer to the first grooming question on 2026-12-30.
 
 ## Dependencies
@@ -49,7 +50,6 @@ Extend the six-stage board into the complete approved lab workflow while keeping
 
 ## Open questions
 
-- Should the conversation detail show quick buttons or one stage-action menu for permitted transitions? Any such control must call the shared funnel transition path.
 
 ## Ready-to-groom exit criteria
 
