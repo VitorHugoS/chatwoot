@@ -20,6 +20,7 @@ Define a repeatable, least-privilege lifecycle for creating and maintaining Chat
 
 - Determine the authoritative request and ownership for create, invite, role change, team/inbox membership, disablement, and removal.
 - Define a standard Operações role and least-privilege account permissions for funnel agents and administrators.
+- Restrict ordinary agents to changing stage, status, and assignment through the funnel transition path; account-level label and workflow configuration stays with an authorized administrator.
 - Decide whether onboarding offers optional personal saved views in addition to the shared board; these views do not define the funnel categories.
 - Keep Chatwoot native users and memberships as the only user record in this track. Any external identity sync requires a separate proposal.
 - Carry the restriction on personal filters and tokens into operator documentation; do not store individual API tokens or browser-session cookies.
@@ -35,7 +36,7 @@ Define a repeatable, least-privilege lifecycle for creating and maintaining Chat
 ## Open questions
 
 1. What is the approved source and owner for agent lifecycle requests: an administrator using Chatwoot, an operational checklist, or a named external identity system?
-2. Which role and permission set should a standard funnel agent receive, and which role may change workflow labels, assignments, and account configuration?
+2. Which role and permission set should a standard funnel agent receive, and which administrator role may manage account-level labels and workflow configuration? Funnel agents make conversation state changes only through the funnel.
 3. Are personal saved filters needed as optional shortcuts alongside the shared board, and if so, who verifies them? They must not be required to receive the same funnel categories.
 4. What should happen when an agent changes team/inbox, is deactivated, or leaves while conversations remain assigned?
 
