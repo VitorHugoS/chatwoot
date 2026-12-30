@@ -11,6 +11,7 @@ Specify and implement the message lifecycle that keeps patient WhatsApp messages
 ## Current evidence
 
 - The current fork POC has no Hermes bridge or message mirroring/relay path. The local lab bridge work is separate and is not included in this fork commit.
+- The existing bridge already uses a SQLite state file configured by `CHATWOOT_BRIDGE_STATE` (default `.scratch/chatwoot-bridge.sqlite3`) for exact conversation links, claims, mirrored/relayed IDs, and polling cursors. The current file creation sets mode `0600`; there is not yet a pending-inbound queue table.
 - The existing local bridge's normal path is automatic: on the first inbound for an exact WhatsApp route, it finds or creates the contact, ensures the exact contact/inbox source association, finds or creates a conversation, and persists the route link; subsequent messages reuse that exact link. See `lab-saobento/hermes/worklab/chatwoot.py` (`_route_conversation`). A new number is not a manual-review case.
 - A missing link is possible only if Chatwoot/SQLite provisioning fails or state is lost. The current bridge returns `chatwoot-unavailable` and skips processing; durable recovery of that technical failure is still a fork implementation gap, not a normal patient workflow.
 - Source issue `23-unassigned-human-reply.md` says a public agent reply is human takeover: assign the author and move to Em atendimento when identifiable; otherwise assign Operações, move to Aguardando atendimento, and keep the bot paused. Private notes and integration-authored bot mirrors must not trigger that rule.
@@ -41,13 +42,14 @@ Specify and implement the message lifecycle that keeps patient WhatsApp messages
 - **Technical creation/link retries:** for transient network and server errors, retry up to three times after the initial attempt, with waits of 1, 5, and 15 seconds. Authentication/configuration errors fail immediately instead of retrying. Use the same route/message identity and idempotency keys so retries cannot create duplicate contacts, conversations, or messages.
 - **Exhausted retry on an existing conversation:** move to **Aguardando atendimento**, assign Operações without an individual agent, pause Hermes, and add one private note.
 - **First-conversation creation failure:** keep the original inbound event pending for retry. Once Chatwoot accepts the create/link operation, create the conversation in **Aguardando atendimento**, assign Operações without an individual agent, add one private note, and keep Hermes from answering until the case is available to a human. The retry payload must come from a protected replay source and must not be written into the metadata ledger.
+- **SQLite retry queue:** use the existing bridge SQLite state database for a separate pending-inbound queue table. Key rows by exact route and WhatsApp message ID; retain the original event payload only while it is pending, then remove the payload after Chatwoot confirms the message write. Keep the metadata ledger separate, with its 30-day retention. A pending event is retained until delivered or explicitly resolved; retry exhaustion alone does not drop it.
 - **Ambiguous WhatsApp delivery:** when an outbound send times out without proof of delivery, do not retry automatically. Move the conversation to **Aguardando atendimento**, assign Operações without an individual agent, pause Hermes, and add one deduplicated private note that says delivery is uncertain. A human reviews and decides the next patient contact; do not send a second message automatically.
 - **Human reply versus queued Hermes reply:** a public human reply takes precedence. Cancel a Hermes reply that has not started sending; never serialize it after the human response. If the Hermes send already started and delivery is uncertain, use the ambiguous-delivery path above, without retry.
 - **Message ledger retention:** persist only message/conversation IDs, origin, timestamps, delivery/retry state, and sanitized error class; never store message content, phone numbers, credentials, or raw provider payloads in the ledger. Delete resolved records 30 days after delivery or manual resolution. Keep unresolved failures until reviewed, then delete them after 30 days.
 
 ## Open questions
 
-1. Which existing Hermes durable event/session store can supply a pending first inbound event for replay without storing message content in the metadata ledger, and what retention/access controls already apply there?
+1. What operator action should explicitly resolve a permanently undeliverable queued inbound event after an authentication/configuration error is repaired or judged unrecoverable?
 
 ## Ready-to-groom exit criteria
 
