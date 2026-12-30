@@ -9,6 +9,7 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 - Fork base: Chatwoot CE v4.21.0; POC commit `1dcfd20ee4ec8f501ba80c121d47d46c60482e96` on `poc/lab-funnel-v1`.
 - The six-stage board is part of the Chatwoot dashboard. Conversation labels, status, team, and assignee remain the source of truth.
 - The current slice implements listing and explicit drag/drop transitions. It does not implement message mirroring/relay, timer jobs, response-driven classification, assignment reconciliation, or onboarding.
+- The inbound SQLite queue contract and current local Hermes bridge implementation boundary are documented in [FNL-02](issues/FNL-02-message-consistency.md); that implementation remains in the separate lab checkout, not this fork.
 - The synthetic runtime check reached Rails inside the container, but host/browser port forwarding was unavailable. See [the POC architecture](../../lab-funnel-poc/architecture.md).
 - ClickAgent/ChatKanban was rejected for this POC. Do not reopen it as the default architecture; any later proposal would need a new explicit product decision and security/licensing evidence.
 
