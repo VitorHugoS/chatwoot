@@ -21,7 +21,7 @@ Define a repeatable, least-privilege lifecycle for creating and maintaining Chat
 - Determine the authoritative request and ownership for create, invite, role change, team/inbox membership, disablement, and removal.
 - Define a standard Operações role and least-privilege account permissions for funnel agents and administrators.
 - Restrict ordinary agents to changing stage, status, and assignment through the funnel transition path; account-level label and workflow configuration stays with an authorized administrator.
-- Decide whether onboarding offers optional personal saved views in addition to the shared board; these views do not define the funnel categories.
+- Use the shared board as the only funnel view in V1; personal saved filters are not part of onboarding or the funnel workflow.
 - Keep Chatwoot native users and memberships as the only user record in this track. Any external identity sync requires a separate proposal.
 - Carry the restriction on personal filters and tokens into operator documentation; do not store individual API tokens or browser-session cookies.
 
@@ -39,14 +39,14 @@ Define a repeatable, least-privilege lifecycle for creating and maintaining Chat
 
 - **Onboarding owner and source:** a Chatwoot administrator initiates user onboarding through an admin-only flow in the fork. V1 uses Chatwoot native users; external identity-provider synchronization is out of scope.
 - **Standard funnel agent:** use the native Chatwoot Agent role with account membership, Operações team membership, and WhatsApp inbox access. Agents change conversation state only through the funnel; designated administrators manage users and account-level workflow configuration.
+- **Shared funnel view:** V1 has no personal saved filters. All agents use the same shared board and canonical categories; personal filters do not participate in onboarding or workflow state.
 
 ## Open questions
 
-1. Are personal saved filters needed as optional shortcuts alongside the shared board, and if so, who verifies them? They must not be required to receive the same funnel categories.
-2. What should happen when an agent changes team/inbox, is deactivated, or leaves while conversations remain assigned?
+1. What should happen when an agent changes team/inbox, is deactivated, or leaves while conversations remain assigned?
 
 ## Ready-to-groom exit criteria
 
 - The user lifecycle owner, role mapping, and deactivation behavior are decided.
-- Onboarding documents the shared canonical stage labels and, if personal filters remain useful, treats them as optional views; it makes clear that an admin token cannot provision another user's filters.
+- Onboarding provisions the same shared board and canonical stage labels for every agent; personal filters are not required or provisioned.
 - Any fork-level authentication change is a separate scoped ticket with a security review; this ticket does not assume token collection or direct database writes.
