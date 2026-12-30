@@ -35,10 +35,15 @@ Define a repeatable, least-privilege lifecycle for creating and maintaining Chat
 
 ## Open questions
 
-1. What is the approved source and owner for agent lifecycle requests: an administrator using Chatwoot, an operational checklist, or a named external identity system?
-2. Which role and permission set should a standard funnel agent receive, and which administrator role may manage account-level labels and workflow configuration? Funnel agents make conversation state changes only through the funnel.
-3. Are personal saved filters needed as optional shortcuts alongside the shared board, and if so, who verifies them? They must not be required to receive the same funnel categories.
-4. What should happen when an agent changes team/inbox, is deactivated, or leaves while conversations remain assigned?
+## Accepted decisions
+
+- **Onboarding owner and source:** a Chatwoot administrator initiates user onboarding through an admin-only flow in the fork. V1 uses Chatwoot native users; external identity-provider synchronization is out of scope.
+
+## Open questions
+
+1. Which role and permission set should a standard funnel agent receive, and which administrator role may manage account-level labels and workflow configuration? Funnel agents make conversation state changes only through the funnel.
+2. Are personal saved filters needed as optional shortcuts alongside the shared board, and if so, who verifies them? They must not be required to receive the same funnel categories.
+3. What should happen when an agent changes team/inbox, is deactivated, or leaves while conversations remain assigned?
 
 ## Ready-to-groom exit criteria
 
