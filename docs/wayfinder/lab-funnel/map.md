@@ -40,6 +40,7 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 - The one-time cutover resets active conversations to Autoatendimento and clears individual agent assignments so the bot can resume, while preserving IDs, contacts, and message history. Conversations already `resolved` stay closed and are not reopened by the migration. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - Agents change stage, status, labels, and assignment only through the shared funnel transition path. Independent inbox controls are disabled; any conversation-view action calls the same service and exposes only permitted states. Server-side enforcement must prevent bypass through ordinary agent actions. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - Conversation view offers one **Mover para…** menu with only permitted target states for the current stage; it calls the same transition service as the board. See [FNL-03](issues/FNL-03-workflow-completion.md).
+- An ambiguous WhatsApp send timeout is not retried automatically. The conversation moves to Aguardando atendimento, receives one private uncertainty note, and Hermes pauses for human review. See [FNL-02](issues/FNL-02-message-consistency.md).
 - After an attendant sends a complete public quote, an explicit operator confirmation moving the conversation to **Orçamento enviado** starts or restarts recovery. Private notes, partial messages, and delivery retries alone do not. Replaying the same confirmation is idempotent. See [FNL-03](issues/FNL-03-workflow-completion.md).
 
 ## Source evidence
