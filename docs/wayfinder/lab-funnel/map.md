@@ -31,6 +31,7 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 ## Accepted decisions
 
 - User onboarding is initiated by an administrator in an admin-only fork flow, backed by native Chatwoot users. External identity-provider synchronization is out of scope for V1. See [FNL-01](issues/FNL-01-user-provisioning.md).
+- Standard funnel agents use the native Chatwoot Agent role with account, Operações team, and WhatsApp inbox access. Administrators manage users and workflow configuration; agents change conversation state through the funnel only. See [FNL-01](issues/FNL-01-user-provisioning.md).
 - The six stage categories and labels are account-level and identical for all funnel agents. The fork creates or reuses the canonical labels before stage reads and transitions, and fails a transition without partial updates if label provisioning fails. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - A missing canonical label is repaired automatically on funnel access. It does not create a new patient category or a manual-review case; persistent database/provisioning errors use standard application error handling. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - The one-time cutover resets active conversations to Autoatendimento and clears individual agent assignments so the bot can resume, while preserving IDs, contacts, and message history. Conversations already `resolved` stay closed and are not reopened by the migration. See [FNL-03](issues/FNL-03-workflow-completion.md).
