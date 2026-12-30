@@ -27,6 +27,10 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 - The saved-filter API runs as `Current.user`. A central administrator token cannot create personal filters for other users. Do not collect or persist personal access tokens as a provisioning shortcut. CE v4.21.0 research found no supported first-login hook or sidecar for personal filter creation; the supported V1 path in the existing research is agent self-service in the Chatwoot UI.
 - Use isolated synthetic data for validation. Do not use live patient or conversation content as fixtures.
 
+## Accepted decisions
+
+- After an attendant sends a complete public quote, an explicit operator confirmation moving the conversation to **Orçamento enviado** starts or restarts recovery. Private notes, partial messages, and delivery retries alone do not. Replaying the same confirmation is idempotent. See [FNL-03](issues/FNL-03-workflow-completion.md).
+
 ## Source evidence
 
 The following issue names refer to the read-only tracker at `lab-saobento/.scratch/chatwoot-conversation-workflow/issues/`:
