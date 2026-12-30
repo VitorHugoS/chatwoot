@@ -41,10 +41,11 @@ Define a repeatable, least-privilege lifecycle for creating and maintaining Chat
 - **Standard funnel agent:** use the native Chatwoot Agent role with account membership, Operações team membership, and WhatsApp inbox access. Agents change conversation state only through the funnel; designated administrators manage users and account-level workflow configuration.
 - **Shared funnel view:** V1 has no personal saved filters. All agents use the same shared board and canonical categories; personal filters do not participate in onboarding or workflow state.
 - **Agent departure or deactivation:** move active conversations assigned to the departing/deactivated agent to the Operações team in **Aguardando atendimento**, remove the individual assignment, and keep Hermes paused until a new agent assumes the conversation or Operations explicitly releases it through the funnel.
+- **Loss of team or inbox access:** if an active agent loses Operações team membership or WhatsApp inbox access while conversations remain assigned, apply the same transfer to **Aguardando atendimento**, clear individual assignment, and keep Hermes paused until a new agent assumes or Operations releases the conversation.
 
-## Open questions
+## Implementation follow-up
 
-1. What should happen to active conversations when an agent remains active but loses membership in Operações or access to the WhatsApp inbox while they are still assigned?
+- Product decisions for ownership, source of identity, standard role, shared view, departure, and access removal are recorded above. The admin-only onboarding flow and synthetic acceptance scenarios remain unimplemented; keep this ticket open until those are delivered and verified.
 
 ## Ready-to-groom exit criteria
 
