@@ -13,7 +13,7 @@ Extend the six-stage board into the complete approved lab workflow while keeping
 - The POC implements the six approved stage columns and manual native-state transitions only. See [the POC architecture](../../../lab-funnel-poc/architecture.md) and the POC commit recorded in the parent map.
 - `09-chatwoot-manual-action-reconciliation.md` remains open: it asks how UI actions converge with stage, status, team, and assignee, including retries and human races.
 - The source tracker ticket `11-manual-quote-recovery-timer.md` remains open, but this fork's grooming decision now defines explicit operator confirmation after a complete public quote as the event; implementing and validating that behavior remains open.
-- `16-missing-stage-label-fail-safe.md` and `19-missing-label-alert.md` remain open for provisioning-failure handling and alert delivery. The fork decision below makes the stage catalog account-wide and idempotently provisioned; missing labels must not produce per-agent category variants.
+- Source tickets `16-missing-stage-label-fail-safe.md` and `19-missing-label-alert.md` do not create a routine patient-flow decision in the fork: the canonical catalog is account-wide and idempotently provisioned. A missing record is repaired on access; a database/provisioning failure follows standard application error handling.
 - `20-open-without-agent.md` has a resolved CE v4.21.0 research answer: synchronous queue transitions must avoid redundant `toggle_status(open)`, disable inbox/team auto-assignment, and reread assignment/state. The fork POC currently fails closed if assignment settings permit auto-assignment, but its UI/runtime cannot yet prove the live configuration or every race.
 - `22-account-labels.md` is resolved: reuse existing account labels and create only missing ones idempotently. The POC follows this for its six labels.
 - Existing taxonomy and lifecycle decisions are recorded in source issues 02-07, 10, 12, 14, 17, and 18. They must be implemented rather than re-decided unless grooming exposes a concrete conflict.
@@ -23,7 +23,7 @@ Extend the six-stage board into the complete approved lab workflow while keeping
 
 - Reconcile manual assignment, unassignment, public human reply, resolution, reopening, quote completion, and stage labels with agreed pause/resume behavior.
 - Add the accepted timer behavior and one private internal follow-up where specified; automated patient messages remain disallowed by the prior decision.
-- Define missing-label failure, one-time internal alert, and safe recovery after an administrator fixes account configuration.
+- Keep canonical label provisioning idempotent and fail a stage operation without partial conversation changes if the database cannot complete it.
 - Keep one canonical six-stage account-level label catalog shared by every funnel agent; the fork creates or reuses the labels before reads and transitions.
 - Define legacy conversations with no stage label and ensure they are not guessed into a stage.
 - Preserve the exact six-stage taxonomy. Keep an explicit distinction between account-level labels and per-user native saved filters.
@@ -32,6 +32,7 @@ Extend the six-stage board into the complete approved lab workflow while keeping
 ## Accepted decisions
 
 - **Shared category catalog:** the six funnel categories and their canonical labels are account-level and identical for every agent. They are not personal filters, and agents cannot create alternate spellings or per-user variants. The fork idempotently creates or reuses the canonical labels before reading or changing a stage. A provisioning failure must fail closed without applying a partial conversation transition.
+- **Missing-label handling:** a missing canonical label is repaired by the idempotent account-level provisioning step on the next funnel read or stage transition. It is not a manual-review category and does not generate a per-conversation private alert. A database or persistent provisioning error fails the operation through standard application error handling, without a partial state change; add a dedicated Operations alert only if synthetic/runtime evidence shows standard monitoring is insufficient.
 - **Manual quote recovery timer:** after an attendant successfully sends a complete quote as a public message, an explicit operator confirmation that moves the conversation to **Orçamento enviado** is the authoritative event that starts or restarts the recovery timer. Private notes, partial replies, and delivery retries alone do not count. Reprocessing the same confirmation must be idempotent and must not restart the timer or duplicate the follow-up note. This follows the answer to the first grooming question on 2026-12-30.
 
 ## Dependencies
@@ -46,7 +47,6 @@ Extend the six-stage board into the complete approved lab workflow while keeping
 
 ## Open questions
 
-- Where and how should the team receive one deduplicated internal configuration alert without exposing any detail to the patient?
 - What should happen to existing conversations with no stage label: remain outside the board for manual classification, or receive a separately designed migration/onboarding flow?
 - Which manual state changes should be reconciled automatically, and which should be treated as an intentional operator override requiring no correction?
 

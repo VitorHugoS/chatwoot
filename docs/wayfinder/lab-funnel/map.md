@@ -31,6 +31,7 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 ## Accepted decisions
 
 - The six stage categories and labels are account-level and identical for all funnel agents. The fork creates or reuses the canonical labels before stage reads and transitions, and fails a transition without partial updates if label provisioning fails. See [FNL-03](issues/FNL-03-workflow-completion.md).
+- A missing canonical label is repaired automatically on funnel access. It does not create a new patient category or a manual-review case; persistent database/provisioning errors use standard application error handling. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - After an attendant sends a complete public quote, an explicit operator confirmation moving the conversation to **Orçamento enviado** starts or restarts recovery. Private notes, partial messages, and delivery retries alone do not. Replaying the same confirmation is idempotent. See [FNL-03](issues/FNL-03-workflow-completion.md).
 
 ## Source evidence
