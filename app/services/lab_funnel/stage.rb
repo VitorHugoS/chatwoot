@@ -28,6 +28,8 @@ module LabFunnel
     def perform
       raise ArgumentError, 'Unknown funnel stage' unless @stage
 
+      self.class.ensure_labels!(@conversation.account)
+
       @conversation.with_lock do
         verify_assignment_snapshot!
         assign_stage_fields

@@ -24,11 +24,13 @@ Prepare incremental grooming for the next fork work in three tracks: Chatwoot us
 
 - Each ticket keeps product choices as explicit questions; implementation should wait until its decisions and dependencies are resolved.
 - Keep Chatwoot conversation state authoritative. Do not add a parallel stage/message database without a separately reviewed decision.
+- Keep one canonical account-level catalog of six funnel labels, shared identically by all agents. The fork provisions or reuses these labels idempotently; personal saved filters are optional views and never define category names or visibility in the shared board.
 - The saved-filter API runs as `Current.user`. A central administrator token cannot create personal filters for other users. Do not collect or persist personal access tokens as a provisioning shortcut. CE v4.21.0 research found no supported first-login hook or sidecar for personal filter creation; the supported V1 path in the existing research is agent self-service in the Chatwoot UI.
 - Use isolated synthetic data for validation. Do not use live patient or conversation content as fixtures.
 
 ## Accepted decisions
 
+- The six stage categories and labels are account-level and identical for all funnel agents. The fork creates or reuses the canonical labels before stage reads and transitions, and fails a transition without partial updates if label provisioning fails. See [FNL-03](issues/FNL-03-workflow-completion.md).
 - After an attendant sends a complete public quote, an explicit operator confirmation moving the conversation to **Orçamento enviado** starts or restarts recovery. Private notes, partial messages, and delivery retries alone do not. Replaying the same confirmation is idempotent. See [FNL-03](issues/FNL-03-workflow-completion.md).
 
 ## Source evidence
