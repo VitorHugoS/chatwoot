@@ -11,10 +11,12 @@ Specify and implement the message lifecycle that keeps patient WhatsApp messages
 ## Current evidence
 
 - The current fork POC has no Hermes bridge or message mirroring/relay path. The local lab bridge work is separate and is not included in this fork commit.
+- The existing local bridge's normal path is automatic: on the first inbound for an exact WhatsApp route, it finds or creates the contact, ensures the exact contact/inbox source association, finds or creates a conversation, and persists the route link; subsequent messages reuse that exact link. See `lab-saobento/hermes/worklab/chatwoot.py` (`_route_conversation`). A new number is not a manual-review case.
+- A missing link is possible only if Chatwoot/SQLite provisioning fails or state is lost. The current bridge returns `chatwoot-unavailable` and skips processing; durable recovery of that technical failure is still a fork implementation gap, not a normal patient workflow.
 - Source issue `23-unassigned-human-reply.md` says a public agent reply is human takeover: assign the author and move to Em atendimento when identifiable; otherwise assign Operações, move to Aguardando atendimento, and keep the bot paused. Private notes and integration-authored bot mirrors must not trigger that rule.
 - Source issue `09-chatwoot-manual-action-reconciliation.md` remains open for how assignments, statuses, labels, and bot pause converge after manual Chatwoot actions.
 - Source issues `24-hermes-media-tool-boundary.md`, `25-enforce-text-only-ingress.md`, and `26-text-with-attachment-policy.md` document that Hermes plugin processing alone cannot guarantee text-only ingress. The gateway/transport boundary must classify attachments before the model/tool path.
-- The earlier local bridge design requires exact Chatwoot conversation/session identity, explicit origin distinction, durable cursor/ledger, and fail-closed handling for unknown senders. Those protections need to be represented in a fork-level implementation plan before code is copied or adapted.
+- The earlier local bridge design requires exact Chatwoot conversation/session identity, explicit origin distinction, and durable cursor/ledger. New exact routes are provisioned automatically; failures to provision or link must fail closed and be recovered without guessing a contact.
 
 ## Scope
 
@@ -33,17 +35,16 @@ Specify and implement the message lifecycle that keeps patient WhatsApp messages
 - `.../issues/24-hermes-media-tool-boundary.md` through `.../issues/26-text-with-attachment-policy.md`
 - `FNL-03` must define lifecycle state transitions and who can resume Hermes.
 
-## Open questions
-
 ## Accepted decisions
 
+- **New WhatsApp route:** the first inbound for an exact WhatsApp route automatically provisions/reuses its contact and contact/inbox association, creates/reuses its conversation, and persists the route link. Later messages reuse that exact link. A previously unseen number is not a manual-review case merely because it is new; only technical creation/link failures enter error handling.
 - **Ambiguous WhatsApp delivery:** when an outbound send times out without proof of delivery, do not retry automatically. Move the conversation to **Aguardando atendimento**, assign Operações without an individual agent, pause Hermes, and add one deduplicated private note that says delivery is uncertain. A human reviews and decides the next patient contact; do not send a second message automatically.
 - **Human reply versus queued Hermes reply:** a public human reply takes precedence. Cancel a Hermes reply that has not started sending; never serialize it after the human response. If the Hermes send already started and delivery is uncertain, use the ambiguous-delivery path above, without retry.
 - **Message ledger retention:** persist only message/conversation IDs, origin, timestamps, delivery/retry state, and sanitized error class; never store message content, phone numbers, credentials, or raw provider payloads in the ledger. Delete resolved records 30 days after delivery or manual resolution. Keep unresolved failures until reviewed, then delete them after 30 days.
 
 ## Open questions
 
-1. What operator workflow should repair an unknown sender, missing exact conversation link, duplicate callback, or exhausted retry without guessing a contact match?
+1. When automatic contact/conversation creation or exact link persistence fails, how should the bridge durably retry/replay that inbound event without creating duplicate contacts or conversations? A new sender must still use exact identity; no manual fuzzy matching.
 
 ## Ready-to-groom exit criteria
 
