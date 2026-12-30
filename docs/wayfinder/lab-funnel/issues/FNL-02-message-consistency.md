@@ -38,14 +38,15 @@ Specify and implement the message lifecycle that keeps patient WhatsApp messages
 ## Accepted decisions
 
 - **New WhatsApp route:** the first inbound for an exact WhatsApp route automatically provisions/reuses its contact and contact/inbox association, creates/reuses its conversation, and persists the route link. Later messages reuse that exact link. A previously unseen number is not a manual-review case merely because it is new; only technical creation/link failures enter error handling.
-- **Technical creation/link failures:** retry failed automatic contact, conversation, and exact-link operations using the same route/message identity and idempotency keys. Retries must not create duplicate contacts, conversations, or messages. The retry limit, schedule, and exhausted-failure path remain open for grooming.
+- **Technical creation/link retries:** for transient network and server errors, retry up to three times after the initial attempt, with waits of 1, 5, and 15 seconds. Authentication/configuration errors fail immediately instead of retrying. Use the same route/message identity and idempotency keys so retries cannot create duplicate contacts, conversations, or messages.
+- **Exhausted retry:** for an existing conversation, move to **Aguardando atendimento**, assign Operações without an individual agent, pause Hermes, and add one private note. For failure before the first conversation exists, do not invent a contact match; keep this as a technical replay problem because there is no Chatwoot card to move yet.
 - **Ambiguous WhatsApp delivery:** when an outbound send times out without proof of delivery, do not retry automatically. Move the conversation to **Aguardando atendimento**, assign Operações without an individual agent, pause Hermes, and add one deduplicated private note that says delivery is uncertain. A human reviews and decides the next patient contact; do not send a second message automatically.
 - **Human reply versus queued Hermes reply:** a public human reply takes precedence. Cancel a Hermes reply that has not started sending; never serialize it after the human response. If the Hermes send already started and delivery is uncertain, use the ambiguous-delivery path above, without retry.
 - **Message ledger retention:** persist only message/conversation IDs, origin, timestamps, delivery/retry state, and sanitized error class; never store message content, phone numbers, credentials, or raw provider payloads in the ledger. Delete resolved records 30 days after delivery or manual resolution. Keep unresolved failures until reviewed, then delete them after 30 days.
 
 ## Open questions
 
-1. What retryable failure classes, attempt limit, and backoff schedule should apply to automatic provisioning/link operations, and where should an event go after retries are exhausted?
+1. What durable replay source should recover the first inbound message if contact/conversation creation exhausts retries before a Chatwoot card exists, while keeping the metadata ledger free of message content?
 
 ## Ready-to-groom exit criteria
 
