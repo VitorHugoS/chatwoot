@@ -1,0 +1,48 @@
+# FNL-02: Keep messages consistent across the bridge
+
+Type: technical and product grooming
+Status: open
+Blocked by: FNL-03 (handoff and workflow state semantics)
+
+## Objective
+
+Specify and implement the message lifecycle that keeps patient WhatsApp messages, Hermes turns, Hermes replies, and human Chatwoot replies visible in one Chatwoot conversation while preventing loops, duplicate delivery, and bot/human misclassification.
+
+## Current evidence
+
+- The current fork POC has no Hermes bridge or message mirroring/relay path. The local lab bridge work is separate and is not included in this fork commit.
+- Source issue `23-unassigned-human-reply.md` says a public agent reply is human takeover: assign the author and move to Em atendimento when identifiable; otherwise assign Operações, move to Aguardando atendimento, and keep the bot paused. Private notes and integration-authored bot mirrors must not trigger that rule.
+- Source issue `09-chatwoot-manual-action-reconciliation.md` remains open for how assignments, statuses, labels, and bot pause converge after manual Chatwoot actions.
+- Source issues `24-hermes-media-tool-boundary.md`, `25-enforce-text-only-ingress.md`, and `26-text-with-attachment-policy.md` document that Hermes plugin processing alone cannot guarantee text-only ingress. The gateway/transport boundary must classify attachments before the model/tool path.
+- The earlier local bridge design requires exact Chatwoot conversation/session identity, explicit origin distinction, durable cursor/ledger, and fail-closed handling for unknown senders. Those protections need to be represented in a fork-level implementation plan before code is copied or adapted.
+
+## Scope
+
+- Define inbound WhatsApp -> Chatwoot mirroring and outbound Hermes -> WhatsApp delivery through the existing free, non-official Baileys transport.
+- Define Chatwoot public human reply -> WhatsApp delivery and how an agent-authored message pauses Hermes.
+- Specify exact conversation identity binding, message origin, durable event identity/cursor, retries, replay, ordering, and loop prevention.
+- Keep Chatwoot as the central visible inbox and native conversation as the conversation record. Hermes session state may remain in its existing store, linked exactly to that conversation.
+- Preserve existing patient-output safety checks and text/attachment policy. Use synthetic messages for validation.
+
+## Dependencies
+
+- `lab-saobento/.scratch/chatwoot-conversation-workflow/issues/08-human-entry-and-paused-bot.md`
+- `.../issues/09-chatwoot-manual-action-reconciliation.md`
+- `.../issues/17-paused-bot-response.md`
+- `.../issues/23-unassigned-human-reply.md`
+- `.../issues/24-hermes-media-tool-boundary.md` through `.../issues/26-text-with-attachment-policy.md`
+- `FNL-03` must define lifecycle state transitions and who can resume Hermes.
+
+## Open questions
+
+1. When WhatsApp delivery has an ambiguous timeout, what operator-visible state and retry policy should apply before the bridge can prove whether the patient received the message?
+2. If a human reply and a queued Hermes reply race, should the bridge cancel an unsent bot reply, serialize it after the human reply, or route the conflict for operator review?
+3. What durable retention and redaction policy should apply to message IDs, retry records, and error details while message content remains in Chatwoot?
+4. What operator workflow should repair an unknown sender, missing exact conversation link, duplicate callback, or exhausted retry without guessing a contact match?
+
+## Ready-to-groom exit criteria
+
+- The event identity and origin rules distinguish Hermes mirrors, human public replies, private notes, and patient messages.
+- Every path has a durable idempotency key/cursor and an explicit ambiguous-delivery/replay outcome.
+- Identity lookup is exact and fail-closed; no phone/name fuzzy match can create or redirect a conversation link.
+- The synthetic validation plan covers duplicate/reordered events, partial failure, human takeover races, and attachment ingress before any live rollout.

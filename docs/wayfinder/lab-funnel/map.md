@@ -1,0 +1,43 @@
+# Wayfinder: Lab conversation funnel
+
+## Goal
+
+Prepare incremental grooming for the next fork work in three tracks: Chatwoot user provisioning, message consistency across Chatwoot/Hermes/WhatsApp, and the workflow gaps left after the six-stage Kanban POC. The current POC is a UI and synchronous native-state transition slice; it is not the complete workflow.
+
+## Current baseline
+
+- Fork base: Chatwoot CE v4.21.0; POC commit `1dcfd20ee4ec8f501ba80c121d47d46c60482e96` on `poc/lab-funnel-v1`.
+- The six-stage board is part of the Chatwoot dashboard. Conversation labels, status, team, and assignee remain the source of truth.
+- The current slice implements listing and explicit drag/drop transitions. It does not implement message mirroring/relay, timer jobs, response-driven classification, assignment reconciliation, or onboarding.
+- The synthetic runtime check reached Rails inside the container, but host/browser port forwarding was unavailable. See [the POC architecture](../../lab-funnel-poc/architecture.md).
+- ClickAgent/ChatKanban was rejected for this POC. Do not reopen it as the default architecture; any later proposal would need a new explicit product decision and security/licensing evidence.
+
+## Tracks
+
+| ID | Track | Status | Depends on |
+| --- | --- | --- | --- |
+| FNL-01 | Provision and standardize Chatwoot users | open | FNL-03, source issues 15 and 27 |
+| FNL-02 | Keep messages consistent across the bridge | open | FNL-03, source issues 08, 09, 17, 23-26 |
+| FNL-03 | Complete the approved conversation workflow | open | Current POC; source issues 09, 11, 16, 19, 20, 22 |
+
+## Decision and evidence rules
+
+- Each ticket keeps product choices as explicit questions; implementation should wait until its decisions and dependencies are resolved.
+- Keep Chatwoot conversation state authoritative. Do not add a parallel stage/message database without a separately reviewed decision.
+- The saved-filter API runs as `Current.user`. A central administrator token cannot create personal filters for other users. Do not collect or persist personal access tokens as a provisioning shortcut. CE v4.21.0 research found no supported first-login hook or sidecar for personal filter creation; the supported V1 path in the existing research is agent self-service in the Chatwoot UI.
+- Use isolated synthetic data for validation. Do not use live patient or conversation content as fixtures.
+
+## Source evidence
+
+The following issue names refer to the read-only tracker at `lab-saobento/.scratch/chatwoot-conversation-workflow/issues/`:
+
+- User and personal-filter lifecycle: `15-provision-stage-labels-and-folders.md`, `21-saved-filter-payload.md`, `22-account-labels.md`, `27-first-login-folder-provisioning.md`.
+- Message/handoff behavior: `08-human-entry-and-paused-bot.md`, `09-chatwoot-manual-action-reconciliation.md`, `10-snoozed-replies-and-folder-visibility.md`, `11-manual-quote-recovery-timer.md`, `17-paused-bot-response.md`, `18-nonquote-return.md`, `23-unassigned-human-reply.md`, `24-hermes-media-tool-boundary.md`, `25-enforce-text-only-ingress.md`, `26-text-with-attachment-policy.md`.
+- Stage and failure safety: `02-stage-taxonomy.md`, `07-resolved-and-reopen.md`, `14-resolved-cleanup-and-nonquote-return.md`, `16-missing-stage-label-fail-safe.md`, `19-missing-label-alert.md`, `20-open-without-agent.md`, `22-account-labels.md`.
+- ClickAgent rejection evidence: `28-clickagent-shared-funnel-test-plan.md`, `29-run-clickagent-synthetic-test.md`, `30-independent-clickagent-hypothesis-test.md`.
+
+## Out of scope for this grooming set
+
+- Expanding the current UI into a general-purpose workflow builder.
+- Any deployment or change to the live lab stack.
+- Choosing a separate inbox product or service as a second source of truth.
